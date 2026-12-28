@@ -1,5 +1,9 @@
 # OrbitForge
 
+> **项目已迁移到 [OrbitForge-Blender](https://github.com/8SH-str/OrbitForge-Blender)**。本分支保留早期版本。请前往新仓库查看 [Blender 批量渲染与转台动画教程](https://github.com/8SH-str/OrbitForge-Blender#readme)、[下载最新版](https://github.com/8SH-str/OrbitForge-Blender/releases/latest) 或 [反馈问题](https://github.com/8SH-str/OrbitForge-Blender/issues)。
+>
+> OrbitForge has moved. Visit the [Blender turntable renderer](https://github.com/8SH-str/OrbitForge-Blender/blob/main/README.en.md) for the English guide, current releases and support.
+
 **把静态 3D 模型批量渲染成循环展示视频。** 用 Blender 自带的 Python 和 Cycles 自动取景、布光、旋转、编码。可以留下一份可编辑的工程，改灯光或材质后继续渲染。
 
 **Turn static 3D models into looping product videos.** Blender handles framing, lighting, animation and H.264 encoding in one background process. No add-ons or external Python packages required.
