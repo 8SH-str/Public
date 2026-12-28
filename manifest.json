@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "106",
+  "name": "ClipDeck · 多平台视频工作台",
+  "version": "0.1.0",
+  "description": "在本地整理视频与文案，按需将单条素材送到已打开的创作者投稿页，由你检查并确认发布。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "打开 ClipDeck"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["scripting"],
+  "optional_host_permissions": [
+    "https://member.bilibili.com/*",
+    "https://creator.douyin.com/*",
+    "https://creator.xiaohongshu.com/*",
+    "https://cp.kuaishou.com/*"
+  ]
+}

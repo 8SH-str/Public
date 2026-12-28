@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ClipDeck · 视频工作台</title>
+  <link rel="icon" href="icons/logo.svg">
+  <link rel="stylesheet" href="app.css">
+  <script defer src="model.js"></script>
+  <script defer src="library.js"></script>
+  <script defer src="pack.js"></script>
+  <script defer src="transfer.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <aside>
+    <div class="brand"><img src="icons/logo.svg" width="36" height="36" alt="">ClipDeck</div>
+    <nav aria-label="导航">
+      <button data-page="library"><i data-i="video"></i>视频库</button>
+      <button data-page="calendar"><i data-i="calendar"></i>发布日历</button>
+      <button data-page="ledger"><i data-i="rows"></i>发布台账</button>
+    </nav>
+    <div id="centers"><h3>创作中心</h3></div>
+    <footer>
+      <div id="usage"></div>
+      <button id="guide"><i data-i="help"></i>使用指南</button>
+    </footer>
+  </aside>
+  <main>
+    <header class="row">
+      <h1 id="heading">视频库</h1>
+      <button id="csv" class="secondary auto"><i data-i="download"></i>导出台账</button>
+      <button id="add" class="primary"><i data-i="plus"></i>导入视频</button>
+      <input type="file" id="files" hidden multiple accept="video/*,.mkv,.mov,.m4v,.avi,.flv,.wmv">
+    </header>
+    <div id="notice" role="status" hidden></div>
+    <section id="library">
+      <button id="drop">
+        <strong>把视频拖到这里</strong>
+        <span>或点击选择文件，支持一次导入多个视频</span>
+        <small><i data-i="lock"></i>素材仅保存在当前浏览器</small>
+      </button>
+      <div class="tools row">
+        <div class="row" id="filters"></div>
+        <label class="search auto"><i data-i="search"></i><input type="search" placeholder="搜索作品、标签" aria-label="搜索" id="query"></label>
+        <select id="platformFilter" aria-label="筛选平台"><option value="">全部平台</option></select>
+        <button class="icon secondary" id="layout" title="切换列表视图" aria-label="切换布局"></button>
+      </div>
+      <div id="results"></div>
+    </section>
+    <section id="calendar" hidden></section>
+    <section id="ledger" hidden></section>
+  </main>
+  <dialog id="edit" aria-labelledby="editTitle">
+    <div class="row bar">
+      <h2 id="editTitle">编辑作品</h2>
+      <button class="icon auto" id="close" aria-label="关闭"><i data-i="x"></i></button>
+    </div>
+    <div class="columns">
+      <div class="media">
+        <video controls playsinline preload="auto" id="player"></video>
+        <div id="info"></div>
+        <label>作品名称<input id="workName" maxlength="160" placeholder="仅用于本地管理"></label>
+        <div class="row cover">
+          <img id="coverImage" alt="封面" hidden>
+          <div><b>视频封面</b><div class="row">
+            <button class="link" id="pickCover">选择图片</button>
+            <button class="link" id="capture">截取当前帧</button>
+            <button class="link" id="resetCover">移除</button>
+          </div></div>
+          <input type="file" hidden id="coverFile" accept="image/png,image/jpeg,image/webp">
+        </div>
+        <b>素材导出</b>
+        <div class="row wrap">
+          <button class="secondary" id="zip"><i data-i="download"></i>完整投稿包</button>
+          <button class="secondary" id="textZip">仅文案</button>
+          <button id="getCover" class="link">下载封面</button>
+        </div>
+        <p class="hint">完整包包含视频、所选封面、各平台文案和发布台账，总大小需小于 4 GiB。</p>
+      </div>
+      <div class="details">
+        <div class="row"><b>投稿平台</b><button class="link auto" id="choose">管理平台</button></div>
+        <div class="row wrap" id="platforms"></div>
+        <div id="fields">
+          <div class="row"><label for="title">标题</label><small id="count"></small>
+            <button data-copy="title" class="link auto">复制标题</button></div>
+          <input id="title" placeholder="填写投稿标题">
+          <div class="row"><label for="description">简介</label>
+            <button data-copy="description" class="link auto">复制简介</button></div>
+          <textarea rows="3" id="description" placeholder="介绍这条视频…"></textarea>
+          <div class="row"><label for="tags">标签</label><button class="link auto" data-copy="tags">复制标签</button></div>
+          <input id="tags" placeholder="用空格或逗号分隔">
+          <div class="row pair">
+            <label>本地状态<select id="status">
+              <option value="draft">草稿</option><option value="ready">待发布</option><option value="published">已发布</option>
+            </select></label>
+            <label>计划时间（仅记录）<input type="datetime-local" id="schedule"></label>
+          </div>
+          <label id="urlLabel">作品链接（可选）<input id="url" type="url" placeholder="https://"></label>
+        </div>
+        <div class="row wrap">
+          <button class="link" id="sync">同步文案到其他草稿</button>
+          <button class="link auto" data-copy="all"><i data-i="copy"></i>复制完整文案</button>
+        </div>
+        <div class="handoff">
+          <div class="row wrap">
+            <a class="secondary" id="openPage" target="_blank" rel="noopener noreferrer">打开投稿页<i data-i="arrow"></i></a>
+            <button class="secondary" id="send">发送到已打开的页面</button>
+          </div>
+          <p class="hint" id="sendHint"></p>
+        </div>
+      </div>
+    </div>
+    <div class="row bar bottom">
+      <button id="remove" class="danger icon" title="删除作品" aria-label="删除作品"><i data-i="trash"></i></button>
+      <div id="feedback" role="status"></div>
+      <button class="secondary auto" id="save">保存</button>
+      <button class="primary" id="finish">保存并关闭</button>
+    </div>
+  </dialog>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <div class="row"><h2 id="helpTitle">使用指南</h2><form method="dialog" class="auto"><button class="icon" aria-label="关闭"><i data-i="x"></i></button></form></div>
+    <h3>01　导入视频</h3>
+    <p>使用「导入视频」或拖放文件。视频、封面和文案保存在此浏览器的本地空间。清理站点数据、卸载扩展可能导致丢失，请保留原片并定期导出投稿包。</p>
+    <h3>02　按平台编辑</h3>
+    <p>点击作品，选择目标平台。先写通用文案并同步到其他草稿，再逐个平台调整。给各平台安排时间后，在发布日历中查看计划。计划时间不会触发自动发布。</p>
+    <h3>03　投稿与记录</h3>
+    <p>打开投稿页并核对账号。扩展版可尝试将视频和文案送入页面，网页可能立即上传视频。网页版或自动填入失败时，请从投稿包选择文件并粘贴文案。请自行检查封面、话题、分区和权限，在平台确认发布后手动更新状态和链接。</p>
+    <h3>安装扩展</h3>
+    <p>解压项目，在 Chrome 或 Edge 的扩展管理页启用开发者模式，点击「加载已解压的扩展程序」，选择含 manifest.json 的文件夹。网页版和扩展版的素材库独立。</p>
+  </dialog>
+</body>
+</html>

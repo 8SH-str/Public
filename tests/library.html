@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>ClipDeck media library smoke test</title>
+<h1>ClipDeck media library smoke test</h1>
+<p>Open this local HTML file directly in Chrome or Edge. Tests use a generated clip and a temporary record.</p>
+<pre id="log" aria-live="polite">Running…</pre>
+<script src="../library.js"></script>
+<script>
+'use strict';
+const log = document.getElementById('log');
+function check(ok, name) {
+  if (!ok) throw new Error(name);
+  log.textContent += '\n✓ ' + name;
+}
+
+async function createMovie(canvas, context) {
+  const stream = canvas.captureStream(24);
+  const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  const chunks = [];
+  const movie = new Promise((resolve, reject) => {
+    recorder.ondataavailable = event => chunks.push(event.data);
+    recorder.onstop = () => resolve(new File(chunks, '样片.webm', { type: recorder.mimeType }));
+    recorder.onerror = event => reject(event.error);
+  });
+  try {
+    recorder.start(250);
+    for (let i = 0; i < 80; i++) {
+      context.fillStyle = i % 2 ? 'red' : 'blue';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      await new Promise(done => setTimeout(done, 80));
+      if (chunks.reduce((bytes, c) => bytes + c.size, 0) > 1024) break;
+    }
+    recorder.stop();
+    return await movie;
+  } finally {
+    stream.getTracks().forEach(track => track.stop());
+  }
+}
+
+async function testLibrary() {
+  const id = crypto.randomUUID();
+  const canvas = document.createElement('canvas');
+  canvas.width = 960;
+  canvas.height = 540;
+  const video = await createMovie(canvas, canvas.getContext('2d'));
+  const image = await new Promise(done => canvas.toBlob(done));
+  const cover = new File([image], 'cover.png', { type: 'image/png' });
+  const { list, file, save, inspect, thumbnail, remove } = ClipLibrary;
+  const record = { id, title: '样片', tags: ['local'] };
+  try {
+    await save(record, { video, cover });
+    const stored = await file(id, 'video');
+    check(stored instanceof File && stored.name === video.name && stored.size === video.size, 'File round trip');
+    const frame = await inspect(stored);
+    check(frame.width === 960 && frame.height === 540 && frame.thumb.startsWith('data:image/jpeg'), 'Video frame');
+    const preview = new Image();
+    preview.src = await thumbnail(await file(id, 'cover'));
+    await preview.decode();
+    check(preview.naturalWidth === 480 && preview.naturalHeight === 270, 'Proportional JPEG thumbnail');
+    const broken = new File(['bad'], 'bad.mp4');
+    check(!(await inspect(broken)).thumb && !(await thumbnail(broken)), 'Invalid media fallback');
+    await Promise.all([save(record, { cover: null }), save({ ...record, title: 'new' })]);
+    const updated = (await list()).find(item => item.id === id);
+    check(updated.title === 'new' && !('video' in updated), 'Ordered writes and metadata-only list');
+    check(await file(id, 'cover') === null && (await file(id, 'video')).size === video.size, 'Clear just the cover');
+    await save({ ...record, revision: 'first' }, { cover });
+    const results = await Promise.allSettled([
+      save({ ...record, revision: 'next' }, {}, 'first'),
+      save({ ...record, revision: 'stale' }, {cover: null}, 'first'),
+      remove(id, 'first')
+    ]);
+    check(results.map(r=>r.status).join() === 'fulfilled,rejected,rejected' && !!(await file(id,'cover')), 'Stale changes rejected');
+  } finally {
+    await remove(id);
+  }
+  check(!(await file(id, 'video')) && !(await file(id, 'cover')) &&
+    !(await list()).some(item => item.id === id), 'Atomic removal of record and files');
+}
+
+testLibrary().then(() => {
+  log.textContent += '\nPASS';
+}).catch(error => {
+  log.textContent += '\nFAIL ' + error;
+});
+</script>
+</html>

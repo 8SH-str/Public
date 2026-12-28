@@ -1,0 +1,28 @@
+<svg viewBox="0 0 500 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7094ff"/><stop offset="1" stop-color="#d1f2ff"/></linearGradient>
+ <linearGradient id="film" x1="0" y1="0" x2=".84" y2="1"><stop stop-color="#87c2ff"/><stop offset=".58" stop-color="#498afa"/><stop offset="1" stop-color="#4259ef"/></linearGradient>
+ <linearGradient id="tab" x1=".22" y1="0" x2=".82" y2="1"><stop stop-color="#648cff"/><stop offset="1" stop-color="#3d4deb"/></linearGradient>
+ <linearGradient id="leaf" x1=".5" x2=".5" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ddedff"/></linearGradient>
+ <filter id="shade" x="-50%" y="-60%" width="210%" height="240%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#3854c0" flood-opacity=".23"/></filter>
+ <path id="star" d="M0-13Q1-1 12 0Q1 1 0 13Q-1 1-12 0Q-1-1 0-13"/>
+</defs>
+<path d="M-20 181C145 97 107 10 48 71S189 222 376 124S465 45 510 51" stroke="#a9bffb" stroke-width="1.6" stroke-dasharray="6 7"/>
+<circle cx="432" cy="143" r="4" fill="#7a94ff"/><circle cx="162" cy="37" r="4" fill="#fff"/>
+<use href="#star" fill="#86a2ff" x="117" y="90"/><use href="#star" fill="white" x="390" y="56"/>
+<g transform="translate(239 110) rotate(-12) skewX(-4)" filter="url(#shade)">
+ <path d="M-92 42V-53Q-92-66-80-66H-31L-14-50H79Q92-50 92-36V42Q92 54 80 54H-80Q-92 54-92 42Z" fill="url(#tab)"/>
+ <g transform="translate(19 -14) rotate(21)">
+  <rect x="-65" y="-57" width="144" height="101" rx="12" fill="white"/>
+  <rect x="-58" y="-50" width="130" height="87" rx="7" fill="url(#sky)"/>
+  <circle cx="44" cy="-25" r="11" fill="#fff9cf"/>
+  <path d="M-58 18L-8-29L38 15L56-5L72 7V32Q72 37 66 37H-54Q-58 37-58 32Z" fill="#4e65cf"/>
+ </g>
+ <path d="M-82-29H92Q105-29 102-14L89 51Q87 64 72 64H-82Q-96 64-93 49L-81-17" fill="#2f4ed6"/>
+ <path d="M-82-31H94Q108-31 105-17L93 48Q90 60 76 60H-82Q-96 60-93 45L-81-19Q-79-31-68-31Z" fill="url(#film)" stroke="#98c8ff" stroke-width="1.6"/>
+ <path d="M-11-6Q-10-13-3-10L28 8Q35 13 28 18L-9 39Q-16 42-15 34Z" fill="url(#leaf)"/>
+</g>
+<g transform="translate(348 144) rotate(12)" filter="url(#shade)">
+ <rect width="54" height="54" rx="15" fill="url(#leaf)"/>
+ <path d="M27 40V14M16 25L27 14L38 25" stroke="#5986ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>
