@@ -1,0 +1,33 @@
+command = "poll"
+description = "群投票 · /poll 新建 主题 | 选项一 | 选项二"
+
+
+def handle(ctx, args):
+    p = ctx.state
+    if args.startswith("新建 "):
+        if p:
+            return "已有投票进行中，发起人可用 /poll 结束 关闭。"
+        title, *options = [x.strip() for x in args[3:].split("|")]
+        if (not 2 <= len(options) <= 8 or len(set(options)) != len(options)
+                or not all(0 < len(x) <= 48 for x in [title, *options])):
+            return "需要主题及 2–8 个不同选项，每项 1–48 字。\n" + description
+        p.update(title=title, options=options, owner=ctx.user, votes={})
+    elif not p:
+        return "当前没有投票。\n" + description
+    elif args == "结束":
+        if ctx.user != p["owner"]:
+            return "只有发起人可以结束投票。"
+    elif args:
+        if args not in map(str, range(1, len(p["options"])+1)):
+            return "请输入选项编号，例如 /poll 1"
+        p["votes"][ctx.user] = int(args)
+    lines = [p["title"]]
+    votes = list(p["votes"].values())
+    for i, item in enumerate(p["options"], 1):
+        lines.append(f"{i}. {item} · {votes.count(i)} 票")
+    if args == "结束":
+        lines.append("投票已结束")
+        p.clear()
+    else:
+        lines.append("/poll 1 投票或改票 · /poll 结束")
+    return "\n".join(lines)
