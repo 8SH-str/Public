@@ -16,6 +16,15 @@ def event(**changes):
 
 
 class Commands(unittest.TestCase):
+    def test_undo_only_own_vote(self):
+        run = self.bot.run
+        run("/poll 新建 lunch|A|B", "a", "g")
+        for voter in ("a", "b"):
+            run("/poll 1", voter, "g")
+        self.assertIn("A · 1 票", run("/poll 撤票", "b", "g"))
+        self.assertIn("还没有投票", run("/poll undo", "b", "g"))
+        self.assertIn("A · 0 票", run("/poll UNDO", "a", "g"))
+
     def test_multiword_pick(self):
         run = self.bot.run
         for sep in ("|", "｜"):
