@@ -37,6 +37,15 @@ class Commands(unittest.TestCase):
         self.bot = Engine()
         self.addCleanup(self.bot.db.close)
 
+    def test_full_width_poll_input(self):
+        run = self.bot.run
+        self.assertIn("2–8", run("/poll 新建　午饭｜面｜面", "a", "g"))
+        self.assertIn("2–8", run("/poll 新建　午饭｜面||饭", "a", "g"))
+        run("/poll 新建　午饭｜面|饭", "a", "g")
+        self.assertIn("饭 · 1 票", run("/poll ２", "b", "g"))
+        self.assertIn("请输入", run("/poll ３", "b", "g"))
+        self.assertIn("饭 · 1 票", run("/poll", "a", "g"))
+
     def test_poll(self):
         run = self.bot.run
         run("/poll 新建 今天 | 饭 | 面", "a", "group")
