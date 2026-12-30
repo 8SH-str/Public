@@ -28,6 +28,7 @@ def handle(ctx, args):
         p["votes"][ctx.user] = int(args)
     lines = [p["title"]]
     votes = list(p["votes"].values())
+    lines.append(f"参与人数：{len(votes)} 人")
     for i, item in enumerate(p["options"], 1):
         lines.append(f"{i}. {item} · {votes.count(i)} 票")
     if args == "结束":
