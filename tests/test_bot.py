@@ -46,6 +46,12 @@ class Commands(unittest.TestCase):
         self.assertIn("请输入", run("/poll ３", "b", "g"))
         self.assertIn("饭 · 1 票", run("/poll", "a", "g"))
 
+    def test_participation_counts_people_after_changes(self):
+        run = self.bot.run
+        for cmd, user, count in [("新建 A|B|C", "a", 0), ("1", "a", 1), ("２", "a", 1),
+                                 ("1", "b", 2), ("撤票", "a", 1), ("结束", "a", 1)]:
+            self.assertIn(f"参与人数：{count} 人", run("/poll " + cmd, user, "g"))
+
     def test_poll(self):
         run = self.bot.run
         run("/poll 新建 今天 | 饭 | 面", "a", "group")
