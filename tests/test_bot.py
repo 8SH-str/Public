@@ -16,6 +16,16 @@ def event(**changes):
 
 
 class Commands(unittest.TestCase):
+    def test_poll_shares_follow_current_ballots(self):
+        run = self.bot.run
+        self.assertNotIn("%", run("/poll 新建 lunch|A|B", "a", "g"))
+        run("/poll 1", "a", "g")
+        run("/poll 1", "b", "g")
+        self.assertIn("A · 2 票（66.7%）", run("/poll 2", "c", "g"))
+        self.assertIn("B · 2 票（66.7%）", run("/poll 2", "b", "g"))
+        self.assertIn("A · 1 票（50.0%）", run("/poll undo", "c", "g"))
+        self.assertIn("B · 1 票（50.0%）", run("/poll 结束", "a", "g"))
+
     def test_undo_only_own_vote(self):
         run = self.bot.run
         run("/poll 新建 lunch|A|B", "a", "g")
