@@ -27,10 +27,15 @@ def handle(ctx, args):
             return "请输入选项编号，例如 /poll 1"
         p["votes"][ctx.user] = int(args)
     lines = [p["title"]]
-    votes = list(p["votes"].values())
+    votes = p["votes"].values()
+    counts = [0] * len(p["options"])
+    for vote in votes:
+        counts[vote - 1] += 1
     lines.append(f"参与人数：{len(votes)} 人")
     for i, item in enumerate(p["options"], 1):
-        lines.append(f"{i}. {item} · {votes.count(i)} 票")
+        count = counts[i - 1]
+        share = f"（{count / len(votes):.1%}）" if votes else ""
+        lines.append(f"{i}. {item} · {count} 票{share}")
     if args == "结束":
         lines.append("投票已结束")
         p.clear()
