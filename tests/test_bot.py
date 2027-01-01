@@ -16,6 +16,17 @@ def event(**changes):
 
 
 class Commands(unittest.TestCase):
+    def test_my_vote_tracks_changes_and_withdrawal(self):
+        run = self.bot.run
+        run("/poll 新建 午餐|面|饭", "a", "g")
+        run("/poll 1", "a", "g")
+        self.assertEqual(run("/poll 我的", "a", "g"), "你的选择：1. 面")
+        self.assertEqual(run("/poll mine", "b", "g"), "你还没有投票。")
+        run("/poll 2", "a", "g")
+        self.assertEqual(run("/poll MINE", "a", "g"), "你的选择：2. 饭")
+        run("/poll 撤票", "a", "g")
+        self.assertEqual(run("/poll 我的", "a", "g"), "你还没有投票。")
+
     def test_poll_shares_follow_current_ballots(self):
         run = self.bot.run
         self.assertNotIn("%", run("/poll 新建 lunch|A|B", "a", "g"))
