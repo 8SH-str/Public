@@ -16,6 +16,14 @@ def event(**changes):
 
 
 class Commands(unittest.TestCase):
+    def test_poll_summary(self):
+        run = self.bot.run
+        for ballots, expected in [("", "无人投票"), ("12", "并列最高票：A、B"), ("121", "最高票：A")]:
+            run("/poll 新建 Lunch|A|B|C", "owner", "g")
+            for user, vote in enumerate(ballots):
+                run("/poll " + vote, str(user), "g")
+            self.assertIn(expected, run("/poll 结束", "owner", "g").splitlines())
+
     def test_my_vote_tracks_changes_and_withdrawal(self):
         run = self.bot.run
         run("/poll 新建 午餐|面|饭", "a", "g")
