@@ -42,6 +42,13 @@ def handle(ctx, args):
         share = f"（{count / len(votes):.1%}）" if votes else ""
         lines.append(f"{i}. {item} · {count} 票{share}")
     if args == "结束":
+        peak = max(counts)
+        if peak:
+            winners = [opt for opt, n in zip(p["options"], counts) if n == peak]
+            label = "并列最高票：" if len(winners) > 1 else "最高票："
+            lines.append(label + "、".join(winners))
+        else:
+            lines.append("无人投票")
         lines.append("投票已结束")
         p.clear()
     else:
